@@ -1,32 +1,45 @@
 package com.example.productmanagement.controller;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/productos")
 public class ProductoController {
 
-  private final Map<String, String> productInventory = new ConcurrentHashMap<>();
+    @Autowired
+    private ProductoService productoService;
 
-  @GetMapping
-  public ResponseEntity<Map<String, String>> getAllProducts() {
-    return ResponseEntity.ok(productInventory);
-  }
+    @GetMapping
+    public ResponseEntity<List<Producto>> getAllProductos() {
+        List<Producto> productos = productoService.getAllProductos();
+        return ResponseEntity.ok(productos);
+    }
 
-  @PostMapping
-  public ResponseEntity<String> addProduct(
-    @RequestBody Map<String, String> request
-  ) {
-    String productName = request.get("nombre");
+    @GetMapping("/{id}")
+    public ResponseEntity<Producto> getProductoById(@PathVariable Long id) {
+        Producto producto = productoService.getProductoById(id);
+        return ResponseEntity.ok(producto);
+    }
 
-    String productPrice = request.get("precio");
+    @PostMapping
+    public ResponseEntity<Producto> createProducto(@RequestBody Producto producto) {
+        Producto createdProducto = productoService.createProducto(producto);
+        return ResponseEntity.status(201).body(createdProducto);
+    }
 
-    productInventory.put(productName, productPrice);
+    @PutMapping("/{id}")
+    public ResponseEntity<Producto> updateProducto(@PathVariable Long id, @RequestBody Producto producto) {
+        Producto updatedProducto = productoService.updateProducto(id, producto);
+        return ResponseEntity.ok(updatedProducto);
+    }
 
-    return ResponseEntity.ok("Producto agregado: " + productName);
-  }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProducto(@PathVariable Long id) {
+        productoService.deleteProducto(id);
+        return ResponseEntity.noContent().build();
+    }
 }
